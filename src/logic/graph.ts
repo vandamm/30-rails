@@ -1,5 +1,6 @@
 import Node, { Identity } from "./node";
 import { Matrix } from "./matrix";
+import type { Tile } from "./tile";
 
 export type Graph = Node[];
 export type Route = Node[];
@@ -67,31 +68,21 @@ function merge(from: Node, to: Node): Node {
 export function findRoutes(from?: Node, to?: Node): Route[] {
   if (!from || !to) return [];
 
-  return search(from, to);
+  const routes: Route[] = [];
+  search(from, to, [from]);
+  return routes;
 
-  function search(
-    from: Node,
-    to: Node,
-    route = [from],
-    visited = [from]
-  ): Route[] {
-    const routes = [];
-
-    for (const node of from.connections) {
-      if (visited.includes(node)) continue;
+  function search(from: Node, to: Node, route: Route, previousTile?: Tile) {
+    for (const [node, tile] of from.connections) {
+      // A second link on the same tile would reverse through a junction.
+      if (route.includes(node) || (tile && tile === previousTile)) continue;
 
       if (node === to) {
-        visited.push(to);
-
         routes.push([...route, node]);
-      } else {
-        const result = search(node, to, [...route, node], [...visited, node]);
-
-        if (result) routes.push(...result);
+      } else if (!node.is({ type: "STATION" }) && !node.is({ type: "MINE" })) {
+        search(node, to, [...route, node], tile);
       }
     }
-
-    return routes;
   }
 }
 

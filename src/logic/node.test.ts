@@ -1,3 +1,4 @@
+import { expect, it } from "vite-plus/test";
 import Node from "./node";
 
 it("gets type TILE by default", () => {
@@ -31,8 +32,8 @@ it("connects to other node", () => {
 
   a.linkWith(b);
 
-  expect(a.connections).toContain(b);
-  expect(b.connections).toContain(a);
+  expect(a.connections.keys()).toContain(b);
+  expect(b.connections.keys()).toContain(a);
 });
 
 it("should not connect to self", () => {
@@ -40,7 +41,7 @@ it("should not connect to self", () => {
 
   a.linkWith(a);
 
-  expect(a.connections).not.toContain(a);
+  expect(a.connections.keys()).not.toContain(a);
 });
 
 it("replaces all connections on merge", () => {
@@ -53,11 +54,11 @@ it("replaces all connections on merge", () => {
   // c-b
   a.replaceWith(c);
 
-  expect(a.connections).not.toContain(b);
-  expect(b.connections).not.toContain(a);
+  expect(a.connections.keys()).not.toContain(b);
+  expect(b.connections.keys()).not.toContain(a);
 
-  expect(b.connections).toContain(c);
-  expect(c.connections).toContain(b);
+  expect(b.connections.keys()).toContain(c);
+  expect(c.connections.keys()).toContain(b);
 });
 
 it("handles complex connections replacement", () => {
@@ -73,11 +74,11 @@ it("handles complex connections replacement", () => {
   // a1-a2-b2
   b1.replaceWith(a2);
 
-  expect(b2.connections).not.toContain(b1);
-  expect(b1.connections).not.toContain(b2);
+  expect(b2.connections.keys()).not.toContain(b1);
+  expect(b1.connections.keys()).not.toContain(b2);
 
-  expect(a2.connections).toContain(b2);
-  expect(b2.connections).toContain(a2);
+  expect(a2.connections.keys()).toContain(b2);
+  expect(b2.connections.keys()).toContain(a2);
 });
 
 it("Retains identitiy on merge", () => {

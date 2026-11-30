@@ -1,4 +1,3 @@
-import React from "react";
 import classNames from "classnames";
 import "./Cell.css";
 
@@ -17,10 +16,18 @@ export default function Cell(props) {
     }
   ]);
 
+  if (!isAvailable) return <div className={classes}>{getContent(cell)}</div>;
+
   return (
-    <div className={classes} onClick={() => isAvailable && onClick(cell)}>
+    <button
+      type="button"
+      className={classes}
+      aria-label={`Row ${cell.x}, column ${cell.y}${cell.isBonus ? ", bonus square" : ""}`}
+      aria-pressed={Boolean(cell.updated)}
+      onClick={() => onClick(cell)}
+    >
       {getContent(cell)}
-    </div>
+    </button>
   );
 }
 
@@ -39,6 +46,10 @@ function getContent(cell) {
     case "MINE":
       return emoji("⚒️", "mine");
     default:
+      if (cell.isBorder) {
+        if (cell.x >= 1 && cell.x <= 6) return cell.x;
+        if (cell.y >= 1 && cell.y <= 6) return cell.y;
+      }
       return "";
   }
 }

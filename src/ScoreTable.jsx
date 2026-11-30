@@ -1,4 +1,3 @@
-import React from "react";
 import { getNodes } from "./logic/tile";
 import { buildGraph, findNode, findRoutes } from "./logic/graph";
 
@@ -35,14 +34,14 @@ export default function ScoreTable(props) {
 
   return (
     <div className="score-table">
-      <table>
+      <table aria-label="Score">
         <thead>
           <tr>
-            <th></th>
-            <th className="star">⍟</th>
-            <th>□□</th>
-            <th>+2</th>
-            <th>∑</th>
+            <th scope="col">Route</th>
+            <th scope="col" aria-label="Station points" className="star">⍟</th>
+            <th scope="col" aria-label="Track length">□□</th>
+            <th scope="col" aria-label="Bonus square">+2</th>
+            <th scope="col" aria-label="Route total">∑</th>
           </tr>
         </thead>
         <tbody>
@@ -65,7 +64,7 @@ export default function ScoreTable(props) {
             {MINE_POINTS.map((value, index) => (
               <td
                 key={index}
-                className={index >= mineConnections ? "inactive" : ""}
+                className={index === mineConnections - 1 ? "total" : "inactive"}
               >
                 {value}
               </td>
@@ -77,7 +76,7 @@ export default function ScoreTable(props) {
           <tr>
             <td colSpan="3" className="spacer"></td>
             <td>∑</td>
-            <td className="total">{total || ""}</td>
+            <td className="total">{total}</td>
           </tr>
         </tbody>
       </table>
@@ -93,11 +92,13 @@ function calculatePoints(graph, params) {
 
   if (!routes.length) return { ...params };
 
-  const sorted = routes.sort((a, b) => b.length - a.length);
-  const [longest] = sorted;
-
-  const lengthBonus = longest.length - 1;
-  const squareBonus = longest.find(node => node.is({ type: "BONUS" })) ? 2 : 0;
+  const shortest = Math.min(...routes.map(route => route.length));
+  const lengthBonus = shortest - 1;
+  const passesBonus = routes.some(route =>
+    route.length === shortest &&
+    route.some((node, index) => node.connections.get(route[index + 1])?.isBonus)
+  );
+  const squareBonus = passesBonus ? 2 : 0;
 
   return {
     ...params,
@@ -109,22 +110,8 @@ function calculatePoints(graph, params) {
 
 function getMineConnections(graph) {
   const mines = graph.filter(node => node.is({ type: "MINE" }));
-  const stations = [1, 2, 3, 4].map(id => findNode(graph, station(id)));
-
-  const connected = [];
-
-  for (const station of stations) {
-    if (connected.includes(station.id)) continue;
-
-    for (const mine of mines) {
-      const routes = findRoutes(mine, station);
-
-      if (routes.length) {
-        connected.push(station.id);
-        break;
-      }
-    }
-  }
-
-  return connected.length;
+  return [1, 2, 3, 4].filter(id => {
+    const end = findNode(graph, station(id));
+    return mines.some(mine => findRoutes(mine, end).length > 0);
+  }).length;
 }

@@ -1,4 +1,3 @@
-import React from "react";
 import Cell from "./Cell";
 
 import "./Board.css";
@@ -40,25 +39,5 @@ export function mapBoard(rows, fn) {
 }
 
 export function hasValidPlacement(rows, selected) {
-  for (const row of rows) {
-    for (const cell of row) {
-      if (isAvailable(cell, selected)) return true;
-    }
-  }
+  return rows.some(row => row.some(cell => isAvailable(cell, selected)));
 }
-
-/*
-
-.tile path {
-  fill: transparent;
-  stroke: #000;
-  stroke-width: 6px;
-}
-
-<svg class="tile" viewBox="0 0 50 50">
-  <g transform="rotate(90 25 25)">
-    <path d="M 25 0 Q 25 25 0 25 L 50 25" />
-  </g>
-</svg>
-
-*/

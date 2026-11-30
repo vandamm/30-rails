@@ -6,39 +6,22 @@
   line-height: 50px;
   font-size: 20px;
   user-select: none;
-  cursor: pointer;
-  display: inline-block;
   text-align: center;
 }
 .dice-group {
-  background: white;
+  display: flex;
+  gap: 8px;
 }
-.dice-group > div {
-  margin-right: 10px;
-}
-.dice-group > div:last-child {
-  margin-right: 0;
+.die-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 .die.track {
   color: transparent;
 }
-
-/* FIXME: Remove duplication of track tile descriptions */
-.track.die-face-1 {
-  background-image: url(/images/die-1.png);
-}
-.track.die-face-2 {
-  background-image: url(/images/die-2.png);
-}
-.track.die-face-3 {
-  background-image: url(/images/die-3.png);
-}
-.track.die-face-4 {
-  background-image: url(/images/die-4.png);
-}
-.track.die-face-5 {
-  background-image: url(/images/die-5.png);
-}
-.track.die-face-6 {
-  background-image: url(/images/die-6.png);
+.die-control select {
+  max-width: 100%;
 }

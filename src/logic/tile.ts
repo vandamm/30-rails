@@ -7,6 +7,7 @@ export interface Tile {
   type: TileType;
   rotation: number;
   flip?: boolean;
+  isBonus?: boolean;
   x: number;
   y: number;
 }
@@ -69,7 +70,7 @@ const TILES: { [key: string]: TileConfig } = {
 };
 
 const TILE_MATRICES: { [key in TileType]?: (tile: Tile) => Matrix } = {
-  TILE: tile => connect(TILES[tile.value].connections),
+  TILE: tile => connect(tile),
   STATION: tile => {
     const { value, x, y } = tile;
     const node = new Node("STATION", value);
@@ -108,12 +109,14 @@ export function getNodes(tile: Tile) {
   return transform({ rotation, flip }, matrix(tile));
 }
 
-function connect(connections: NodeIndexPair[]): Matrix {
+function connect(tile: Tile): Matrix {
   const nodes = [0, 1, 2, 3, 4].map(() => new Node("TILE"));
 
-  for (const [left, right] of connections) nodes[left].linkWith(nodes[right]);
+  for (const [left, right] of TILES[tile.value].connections) {
+    nodes[left].linkWith(nodes[right], tile);
+  }
 
   return MATRIX.map(row => {
-    return row.map(num => (num > 0 ? nodes[num] : null));
+    return row.map(num => (nodes[num].connections.size ? nodes[num] : null));
   });
 }
