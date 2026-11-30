@@ -1,6 +1,8 @@
+import { expect, it } from "vite-plus/test";
 import Node from "./node";
 import { Matrix } from "./matrix";
 import { buildGraph, findNode, findRoutes } from "./graph";
+import { getNodes } from "./tile";
 
 type NodeCoordinates = [number, number];
 
@@ -33,8 +35,8 @@ it("merges connections from one node to another", () => {
   const graph = buildGraph([[a, b]]);
 
   expect(graph.length).toEqual(3);
-  expect(graph[0].connections).toContain(graph[1]);
-  expect(graph[0].connections).toContain(graph[2]);
+  expect(graph[0].connections.keys()).toContain(graph[1]);
+  expect(graph[0].connections.keys()).toContain(graph[2]);
 });
 
 it("finds node in graph by identity", () => {
@@ -62,6 +64,22 @@ it("finds a route between graph nodes", () => {
   expect(routes[0]).toEqual(
     expect.arrayContaining([start, a[1][2], b[1][2], end])
   );
+});
+
+it.each([5, 6])("cannot reverse between the branches of tile %i", value => {
+  const junction = getNodes({ type: "TILE", value, rotation: 0, x: 1, y: 1 });
+  const graph = buildGraph([
+    [null, value === 6 ? matrix("B", [2, 1]) : null, null],
+    [matrix("A", [1, 2]), junction, value === 5 ? matrix("B", [1, 0]) : null],
+    [null, matrix("C", [0, 1]), null]
+  ]);
+  const left = graph.find(byType("A0"));
+  const other = graph.find(byType("B0"));
+  const stem = graph.find(byType("C0"));
+
+  expect(findRoutes(left, other)).toHaveLength(0);
+  expect(findRoutes(left, stem)).toHaveLength(1);
+  expect(findRoutes(other, stem)).toHaveLength(1);
 });
 
 /*       a    b    c
@@ -101,8 +119,8 @@ it("finds all routes between graph nodes", () => {
   expect(routes[0]).toEqual(
     expect.arrayContaining([start, a[1][2], b[1][2], end])
   );
-  expect(routes[0]).toEqual(
-    expect.arrayContaining([start, a[1][2], b[1][2], end])
+  expect(routes[1]).toEqual(
+    expect.arrayContaining([start, a[1][2], b[2][1], end])
   );
 });
 

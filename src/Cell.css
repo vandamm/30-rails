@@ -1,12 +1,27 @@
 .cell {
-  width: 50px;
-  height: 50px;
-  line-height: 50px;
+  --cell-size: min(50px, calc((100vw - 32px) / 8));
+  width: var(--cell-size);
+  height: var(--cell-size);
+  line-height: var(--cell-size);
   text-align: center;
+}
+button.cell {
+  display: block;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+}
+.cell:focus-visible {
+  outline: 2px solid #1b612b;
+  outline-offset: -3px;
 }
 .available {
   background-color: #c6f0c2;
   cursor: pointer;
+}
+.cell.bonus {
+  box-shadow: inset 0 0 0 2px #b17a19;
 }
 .border {
   background-color: rgb(185, 184, 184);
@@ -24,16 +39,13 @@
   border: 1px solid;
 }
 .cell .mountain {
-  font-size: 40px;
-  line-height: 40px;
+  font-size: min(40px, 9vw);
 }
 .cell .bonus {
-  font-size: 30px;
-  line-height: 45px;
+  font-size: min(30px, 8vw);
 }
 .cell .mine {
-  font-size: 30px;
-  line-height: 45px;
+  font-size: min(30px, 8vw);
 }
 .cell.rotated-90 {
   transform: rotate(90deg);
@@ -44,19 +56,6 @@
 .cell.rotated-270 {
   transform: rotate(270deg);
 }
-/* .cell.rotated-360 {
-  transform: rotate(0deg) scaleX(-1);
-}
-.cell.rotated-450 {
-  transform: rotate(90deg) scaleX(-1);
-}
-.cell.rotated-540 {
-  transform: rotate(180deg) scaleX(-1);
-}
-.cell.rotated-630 {
-  transform: rotate(270deg) scaleX(-1);
-} */
-
 .cell.flipped {
   transform: rotate(0deg) scaleX(-1);
 }
@@ -71,24 +70,25 @@
 }
 
 .track {
+  background-blend-mode: multiply;
   background-position: center;
   background-size: contain;
 }
 .track-1 {
-  background-image: url(/images/die-1.png);
+  background-image: url(./images/die-1.png);
 }
 .track-2 {
-  background-image: url(/images/die-2.png);
+  background-image: url(./images/die-2.png);
 }
 .track-3 {
-  background-image: url(/images/die-3.png);
+  background-image: url(./images/die-3.png);
 }
 .track-4 {
-  background-image: url(/images/die-4.png);
+  background-image: url(./images/die-4.png);
 }
 .track-5 {
-  background-image: url(/images/die-5.png);
+  background-image: url(./images/die-5.png);
 }
 .track-6 {
-  background-image: url(/images/die-6.png);
+  background-image: url(./images/die-6.png);
 }

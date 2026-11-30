@@ -1,3 +1,5 @@
+import type { Tile } from "./tile";
+
 export interface Identity {
   id?: number;
   type: string;
@@ -5,14 +7,14 @@ export interface Identity {
 
 export default class Node {
   identity: Identity[];
-  connections: Set<Node>;
+  connections: Map<Node, Tile | undefined>;
 
   /**
    * Create a new node
    */
   constructor(type: string = "TILE", id?: number) {
     this.identity = [{ id, type }];
-    this.connections = new Set();
+    this.connections = new Map();
   }
 
   /**
@@ -41,11 +43,11 @@ export default class Node {
   /**
    * Add connections between this and other node
    */
-  linkWith(node: Node): Node {
+  linkWith(node: Node, tile?: Tile): Node {
     if (node === this) return this;
 
-    this.connections.add(node);
-    node.connections.add(this);
+    this.connections.set(node, tile);
+    node.connections.set(this, tile);
 
     return this;
   }
@@ -68,9 +70,9 @@ export default class Node {
   replaceWith(target: Node): Node {
     if (target === this) return this;
 
-    for (const node of this.connections) {
+    for (const [node, tile] of this.connections) {
       this.unlinkFrom(node);
-      target.linkWith(node);
+      target.linkWith(node, tile);
     }
 
     return target.identifyAs(this.identity);

@@ -1,5 +1,8 @@
 .App {
   font-family: sans-serif;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 .hbox,
@@ -18,4 +21,9 @@
 
 .sidebar {
   align-items: center;
+  width: 220px;
+}
+
+.game-status {
+  text-align: center;
 }
